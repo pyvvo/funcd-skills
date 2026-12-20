@@ -6,6 +6,7 @@ Source: https://funcd.dev/docs/develop/security-and-networking/sign-in.md (the M
 
 - Usage
 - Choose what asks for a sign-in
+- An App's own client
 - Use a client made at the provider
 - Call with a token
 - Read who signed in
@@ -95,7 +96,6 @@ spec:
   addon: login
   client:
     registration: {}
-  sessionSecret: sso-session
 ```
 
 ```yaml
@@ -120,15 +120,16 @@ spec:
   document names it. `addon` has funcd itself reach the provider at the address of rauthy's engine.
 - [`client.registration`](https://funcd.dev/docs/develop/security-and-networking/sign-in/spec.md#oidcproviderspecclientregistration) has funcd register the edge's client at the
   provider, and keep its redirect URIs on the hosts that sign in with it.
-- [`sessionSecret`](https://funcd.dev/docs/develop/security-and-networking/sign-in/spec.md#oidcproviderspec) names a Secret whose `SESSION_KEY` is 32 random bytes in base64, as
-  `openssl rand -base64 32` prints them. The file has a test key: whoever knows the key can forge a session.
+- [`sessionSecret`](https://funcd.dev/docs/develop/security-and-networking/sign-in/spec.md#oidcproviderspec) is left out, so funcd generates the key that seals the session cookies
+  into a Secret it owns, `sso-session`. To bring your own, name a Secret whose `SESSION_KEY` is 32 random bytes in
+  base64, as `openssl rand -base64 32` prints them. Deleting the generated Secret makes a new key and ends every
+  session.
 
 Apply the [file](https://github.com/pyvvo/funcd/blob/main/api/types/v1alpha1/examples/sign-in/oidcprovider.yaml), and
 repeat the second command until the phase is `Ready`:
 
 ```console
 $ funcdctl apply -f funcd/api/types/v1alpha1/examples/sign-in/oidcprovider.yaml
-applied Secret/sso-session
 applied OIDCProvider/sso
 applied Route/devices
 $ funcdctl get oidcprovider sso -n default -o json
@@ -169,6 +170,47 @@ paths answer 503.
 | `redirect`, the default | A `GET` or `HEAD` navigation, with `Sec-Fetch-Mode: navigate` or else `text/html` in `Accept`, gets 302 to the provider; any other call, and a call by name whose namespace `X-Funcd-Namespace` chose, gets 401 |
 | `401` | 401 |
 | `allow` | Passes, with no principal |
+
+## An App's own client
+
+An App can declare its own client under the namespace's provider, so the provider's sign-in page, rauthy's included,
+shows the App's name, its `displayName`, rather than `funcd <namespace> <provider>`.
+Its [`oidcClients`](https://funcd.dev/docs/develop/security-and-networking/sign-in/spec.md#oidcclient) entry names the provider and a `displayName`, and its Route names the client
+in `auth.client`
+([complete file](https://github.com/pyvvo/funcd/blob/main/api/types/v1alpha1/examples/sign-in/oidcclient.yaml)):
+
+```yaml
+apiVersion: funcd.io/v1alpha1
+kind: App
+metadata:
+  name: notes
+  namespace: default
+  resourceGroup: rg1
+spec:
+  oidcClients:
+    - name: notes
+      provider: sso
+      displayName: Notes
+  routes:
+    - name: notes
+      host: 127.0.0.1
+      auth:
+        mode: oidc
+        provider: sso
+        client: notes
+      rules:
+        - path: /
+          backend:
+            function: devices-api
+```
+
+- funcd registers the client at the provider, as it does the provider's own, with the callbacks of the hosts whose
+  `auth` names it, and writes it to a Secret the client owns, of the client's name. The App's `secrets` need not
+  declare that Secret.
+- The provider's own client keeps the hosts that name no client. The rules of one host sign in with one client: a
+  Route that brings another is not served, with `ClientConflict`, and its paths answer 503.
+- `funcdctl app delete` deletes the client and its Secret. The client stays at the provider until its idle purge.
+- A Function's or a Site's `ingress.auth` and the namespace's `edgeDefaults.auth` take `client` too.
 
 ## Use a client made at the provider
 
@@ -216,8 +258,12 @@ funcd removes these headers from every request that it did not sign in.
 
 ## End a session
 
-`/.auth/logout` on a host clears funcd's session cookies there. The provider's own session stays, so the next page load
-can sign the user in again without a password.
+`/.auth/logout` on a host clears funcd's session cookies there. When funcd registered the host's client, it then sends
+the browser to the provider's `end_session_endpoint`, so the provider ends its own session too, and the next page load
+asks for the password again. While the ID token is live, the provider returns to the host's root, which funcd registers
+with each client it registers. rauthy keeps one such address per client, so a client that serves several hosts, or an
+ID token that has expired, leaves the browser on the provider's page once it has signed out. With a client made by hand,
+or a provider without an `end_session_endpoint`, the provider's own session stays, and the browser goes to `/`.
 
 A session ends when the provider's ID token expires, after 30 minutes with rauthy's default. A page load then signs in
 again; any other call gets 401 `sign in first`, so a form sent after that loses its input.
@@ -232,7 +278,8 @@ Raise [`client.registration.rotate`](https://funcd.dev/docs/develop/security-and
 
 ## Access
 
-A `developer` manages the OIDCProviders of its namespaces, and a `viewer` reads them. The edge asks neither
+A `developer` manages the OIDCProviders and OIDCClients of its namespaces, so an App may declare a client, and a `viewer`
+reads them. The edge asks neither
 [RBAC nor Cedar](https://funcd.dev/docs/develop/security-and-networking/security.md) about a signed-in user.
 
 ## Limits and quotas
@@ -259,9 +306,13 @@ that funcd last applied, and the conditions. While a provider cannot sign users 
 | | `SecretNotOwned`, `SecretIssueFailed` | A Secret of the client's name exists that funcd did not write, or funcd could not write it. |
 | `ClientSynced`, false | `RegistrationFailed`, `SecretIssueFailed`, `RotationRefused` or `Unused` | The client still signs users in, but its redirect URIs or its `rotate` are not applied yet. funcd tries again every `runtime.supervisionPeriod`, 10 seconds by default. |
 
-A Route that names a missing provider is `Pending` with `ProviderNotFound`, and its paths answer 503. A Function or an
-add-on object shows it in the condition `IngressReady`, a Site as `RouteNotReady`, and a Namespace in the condition
+A Route that names a missing provider is `Pending` with `ProviderNotFound`, one that names a missing client with
+`ClientNotFound`, and one whose client is another provider's with `ClientMismatch`; its paths answer 503. A Function or
+an add-on object shows it in the condition `IngressReady`, a Site as `RouteNotReady`, and a Namespace in the condition
 `EdgeDefaultsReady`.
+
+An OIDCClient shows the provider's reasons for its own client, and is `Pending` with `ProviderNotFound` while its
+provider is missing, or `ProviderNotReady` while the provider fails a check, which the message names.
 
 ## Changes and deletion
 
@@ -280,6 +331,7 @@ add-on object shows it in the condition `IngressReady`, a Site as `RouteNotReady
 | `manifest is invalid (<kind> "<name>")`, followed by `spec.auth: mode oidc in namespace default needs a host, since default has no namespace host` | Set the Route's `host`, or the workload's `ingress.host`. |
 | `manifest is invalid`, followed by `spec.auth.provider is required with mode oidc` | Name an OIDCProvider of the namespace. |
 | `manifest is invalid`, followed by `spec.auth.provider and spec.auth.unauthenticated are only for mode oidc` | Set the mode `oidc`, or remove both. |
+| `manifest is invalid`, followed by `spec.auth.client is only for mode oidc` | Set the mode `oidc`, or remove `client`. |
 | `manifest is invalid`, followed by `spec.rules[0].path "/.auth/x" lies under /.auth, the edge's own path on every host` | Choose another path: `/.auth/` is funcd's on every host. |
 | `manifest is invalid`, followed by `spec.client must set exactly one of registration and credentialsSecret` | Keep one of them. |
 
