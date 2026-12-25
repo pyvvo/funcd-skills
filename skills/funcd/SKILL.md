@@ -3,7 +3,7 @@ name: funcd
 description: Builds, runs and deploys workloads on funcd, the single-binary serverless platform, with funcdctl — Functions and their handlers in TypeScript or Python, Apps, Sites, Workflows, and the resources they use (KVStore, Bucket, SQLDatabase, Lake, Secret, ConfigMap, EventSource, Sensor, Route, EgressPolicy, Identity, RolesAssignment, Policy, BackupSchedule, Restore). Use when the user writes a funcd handler or manifest, runs or debugs funcdctl dev, funcdctl apply, get or logs, reads a funcd status reason, or mentions funcd or funcdctl.
 license: Apache-2.0
 metadata:
-  docs-release: "v0.55.0"
+  docs-release: "v0.58.0"
   docs: "https://funcd.dev/llms.txt"
 ---
 
@@ -184,7 +184,7 @@ The docs describe funcd's latest release; `metadata.docs-release` names the rele
     - [Identity, Role, RolesAssignment and Policy spec](https://funcd.dev/docs/develop/security-and-networking/security/spec.md): Every field of Identity, Role, RolesAssignment and Policy: its type, its limits and its description.
   - OIDC sign-in
     - [OIDC sign-in](https://funcd.dev/docs/develop/security-and-networking/sign-in.md): Sign users in at the edge with an OpenID Connect provider before their requests reach a Route, a workload's address or a namespace, and read who signed in.
-    - [OIDCProvider spec](https://funcd.dev/docs/develop/security-and-networking/sign-in/spec.md): Every field of OIDCProvider: its type, its limits and its description.
+    - [OIDCProvider and OIDCClient spec](https://funcd.dev/docs/develop/security-and-networking/sign-in/spec.md): Every field of OIDCProvider and OIDCClient: its type, its limits and its description.
   - Networking
     - [Networking](https://funcd.dev/docs/develop/security-and-networking/networking.md): Serve a Function at a path and a host of its own with a Route, ask its callers to authenticate, and allow a Function's outbound connections with an EgressPolicy.
     - [Route and EgressPolicy spec](https://funcd.dev/docs/develop/security-and-networking/networking/spec.md): Every field of Route and EgressPolicy: its type, its limits and its description.
