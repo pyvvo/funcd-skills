@@ -87,8 +87,9 @@ node <demo-build>/scripts/demo.ts record docs/demo/<demo> docs/demo/<demo>
 ```
 
 [`references/manifests.md`](plugins/demo/skills/demo-build/references/manifests.md) describes the manifests and the
-commands. The engine needs Node.js 22.18 or later, yq, ffmpeg, VS Code's `code` command, and Playwright in the
-project's dependencies, with its Chromium. It runs on the local machine, so the demo skills are not for claude.ai.
+commands. The engine needs Node.js 22.18 or later, yq, ffmpeg, VS Code's `code` command, and Playwright 1.51 or later
+in the project's dependencies, with its Chromium. It runs on the local machine, so the demo skills are not for
+claude.ai.
 
 ## Keep it current
 

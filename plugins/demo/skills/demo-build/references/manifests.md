@@ -184,7 +184,7 @@ A step is one action, named by its first key, and `hold`, the seconds to wait af
 | `language` | Changes the editor's language mode, as `json` before `command: Format Document` on a JSONL line.                         |
 | `run`      | Types a command in the last terminal, and opens the first one.                                                           |
 | `terminal` | `split`: a second terminal beside the first, where the next `run` types, while the first keeps a long command.           |
-| `panel`    | `hide` or `show` the terminal's panel, to show a whole file.                                                             |
+| `panel`    | `hide` or `show` the terminal's panel, to show a whole file. Hidden, it stays so until `show` or the next `run`.         |
 | `scroll`   | Scrolls the editor down by about that many lines.                                                                        |
 | `reveal`   | Goes to the open file's first line that starts with that text.                                                           |
 | `caption`  | Shows a caption in the bottom left corner, with `detail` under it in smaller type; `''` hides it.                        |
@@ -204,9 +204,9 @@ A step is one action, named by its first key, and `hold`, the seconds to wait af
   seconds by default, and the wait plays `speed` times faster in the video, 8 by default.
 - `shows`, `text` and `scrollTo` match a whole text, exactly.
 - `click`, `fill`, `pick` and `upload` name an element as the page names it for a person: a button's text, a
-  field's label.
-- `type` hides the terminal while it types, then saves once, as a watcher may act on each save. It types the text one
-  character at a time, with no auto-indent and no suggestions.
+  field's label. `click` takes only what shows: the text of a styled radio or switch, not its input with no size.
+- `type` hides the terminal while it types, and shows it again unless `panel: hide` came before. It saves once, as a
+  watcher may act on each save, and types the text one character at a time, with no auto-indent and no suggestions.
 - An action in the editor brings it back first when a site shows; its reload plays fast in the video.
 - A caption belongs to the site that shows it: a reload keeps it, and another site does not. A chapter that starts on a
   site and captions the editor starts with `page: editor`.
@@ -231,8 +231,8 @@ Run the engine from the project's root, or under it: `node <demo-build>/scripts/
 - A failed step names its file, its chapter, its step and its action, and leaves `failed.png` in `<out>`.
 - A demo that is up has a state folder in the system's temp folder; `up` refuses a second one, and `down` reads what
   it needs from that folder, even when the manifests changed since.
-- The engine needs Node.js 22.18 or later, yq, ffmpeg, VS Code's `code` command, and Playwright in the project's
-  dependencies, with its Chromium.
+- The engine needs Node.js 22.18 or later, yq, ffmpeg, VS Code's `code` command, and Playwright 1.51 or later in the
+  project's dependencies, with its Chromium.
 
 ## Parts
 

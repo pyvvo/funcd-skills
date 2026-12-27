@@ -242,12 +242,14 @@ export const playJourney = async (
   let mouse = middle;
 
   // What the journey knows of the page: which one it shows, the File the editor shows, whether the terminal has the
-  // keyboard, and the cards waiting to be shown, which fade into each other when nothing comes between them.
+  // keyboard, whether the journey hid the terminals' panel, and the cards waiting to be shown, which fade into each
+  // other when nothing comes between them.
   const state = {
     page: 'editor',
     file: '',
     isTerminalFocused: false,
     hasTerminal: false,
+    isPanelHidden: false,
     cards: [] as ICardShow[]
   };
 
@@ -517,6 +519,9 @@ export const playJourney = async (
   const focusTerminal = async (page: Page) => {
     if (state.isTerminalFocused) return;
     const screens = page.locator('.terminal-wrapper .xterm-screen');
+    // a command brings back the terminals that the journey hid
+    if (state.isPanelHidden && state.hasTerminal) await showPanel(page);
+    state.isPanelHidden = false;
     // the editor restores the journey's terminals a moment after a reload: wait for them rather than open another one,
     // which would take the command before its shell is up
     if (state.hasTerminal)
@@ -639,7 +644,7 @@ export const playJourney = async (
     await sleep(600);
     await page.keyboard.press('ControlOrMeta+s');
     await sleep(500);
-    await showPanel(page);
+    if (!state.isPanelHidden) await showPanel(page);
     state.file = file.path;
   };
 
@@ -724,10 +729,12 @@ export const playJourney = async (
         break;
       case 'terminal':
         await command(page, 'Terminal: Split Terminal');
+        state.isPanelHidden = false;
         state.isTerminalFocused = true;
         break;
       case 'panel':
-        if (step.panel === 'hide') await hidePanel(page);
+        state.isPanelHidden = step.panel === 'hide';
+        if (state.isPanelHidden) await hidePanel(page);
         else await showPanel(page);
         break;
       case 'scroll':
@@ -790,8 +797,18 @@ export const playJourney = async (
             page.getByRole(roles[0], { name, exact: true })
           );
         const byText = page.getByText(name, { exact: true });
-        await byRole.or(byText).first().waitFor({ timeout: 30_000 });
-        await click(page, (await byRole.count()) > 0 ? byRole : byText);
+        // only what shows: a styled radio or switch keeps an input with no size beside the text that a person clicks
+        const shown = { visible: true };
+        await byRole
+          .or(byText)
+          .filter(shown)
+          .first()
+          .waitFor({ timeout: 30_000 });
+        const byRoleShown = byRole.filter(shown);
+        await click(
+          page,
+          (await byRoleShown.count()) > 0 ? byRoleShown : byText.filter(shown)
+        );
         break;
       }
       case 'fill': {
