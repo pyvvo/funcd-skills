@@ -3,7 +3,7 @@ name: funcd
 description: Builds, runs and deploys workloads on funcd, the single-binary serverless platform, with funcdctl — Functions and their handlers in TypeScript or Python, Apps, Sites, Workflows, and the resources they use (KVStore, Bucket, SQLDatabase, Lake, Secret, ConfigMap, EventSource, Sensor, Route, EgressPolicy, Identity, RolesAssignment, Policy, BackupSchedule, Restore). Use when the user writes a funcd handler or manifest, runs or debugs funcdctl dev, funcdctl apply, get or logs, reads a funcd status reason, or mentions funcd or funcdctl.
 license: Apache-2.0
 metadata:
-  docs-release: "v0.55.0"
+  docs-release: "v0.59.0"
   docs: "https://funcd.dev/llms.txt"
 ---
 
@@ -173,7 +173,7 @@ The docs describe funcd's latest release; `metadata.docs-release` names the rele
     - [Addon, AddonObject and AddonRevision spec and handler API](https://funcd.dev/docs/develop/services/addons/spec.md): Every field of Addon, AddonObject and AddonRevision, then the methods a handler calls on ctx.addon.
     - [Build an add-on](https://funcd.dev/docs/develop/services/addons/build.md): Package an engine built outside funcd as an add-on, with rauthy and its funcdctl plugin as the example.
   - Secrets
-    - [Secrets](https://funcd.dev/docs/develop/services/secrets.md): Create a Secret, bind it in a Function, read its values, and control which Functions can change its values.
+    - [Secrets](https://funcd.dev/docs/develop/services/secrets.md): Create a Secret, bind it in a Function, read its values, and keep the values that Functions write in a Store.
     - [Secret spec and handler API](https://funcd.dev/docs/develop/services/secrets/spec.md): Every field of Secret, then the methods a handler calls on ctx.secret.
   - Events
     - [Events](https://funcd.dev/docs/develop/services/events.md): Call a Function or start a Workflow run when something happens, on a schedule, on a new object in a Bucket or on a row change in a SQL database, and handle the deliveries that fail.
@@ -184,7 +184,7 @@ The docs describe funcd's latest release; `metadata.docs-release` names the rele
     - [Identity, Role, RolesAssignment and Policy spec](https://funcd.dev/docs/develop/security-and-networking/security/spec.md): Every field of Identity, Role, RolesAssignment and Policy: its type, its limits and its description.
   - OIDC sign-in
     - [OIDC sign-in](https://funcd.dev/docs/develop/security-and-networking/sign-in.md): Sign users in at the edge with an OpenID Connect provider before their requests reach a Route, a workload's address or a namespace, and read who signed in.
-    - [OIDCProvider spec](https://funcd.dev/docs/develop/security-and-networking/sign-in/spec.md): Every field of OIDCProvider: its type, its limits and its description.
+    - [OIDCProvider and OIDCClient spec](https://funcd.dev/docs/develop/security-and-networking/sign-in/spec.md): Every field of OIDCProvider and OIDCClient: its type, its limits and its description.
   - Networking
     - [Networking](https://funcd.dev/docs/develop/security-and-networking/networking.md): Serve a Function at a path and a host of its own with a Route, ask its callers to authenticate, and allow a Function's outbound connections with an EgressPolicy.
     - [Route and EgressPolicy spec](https://funcd.dev/docs/develop/security-and-networking/networking/spec.md): Every field of Route and EgressPolicy: its type, its limits and its description.
