@@ -16,8 +16,8 @@ Run the engine from the project's root: `node <this skill's folder>/scripts/demo
 
 ## 1. Before recording
 
-- **The engine's tools:** Node.js 22.18 or later, `yq`, `ffmpeg`, VS Code's `code`, and Playwright in the project's
-  dependencies, with its Chromium. Install nothing without asking: name what is missing.
+- **The engine's tools:** Node.js 22.18 or later, `yq`, `ffmpeg`, VS Code's `code`, and Playwright 1.51 or later in the
+  project's dependencies, with its Chromium. Install nothing without asking: name what is missing.
 - **The Environment's needs**, as its setup names them: a container runtime, a service, a tool of the project.
 - **The ports:** the editor's and each site's must be free, or the engine refuses. Never stop what listens on a port:
   it is someone else's, so report it. Run `demo.ts down` only for a demo that you brought up.
