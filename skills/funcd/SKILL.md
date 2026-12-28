@@ -3,7 +3,7 @@ name: funcd
 description: Builds, runs and deploys workloads on funcd, the single-binary serverless platform, with funcdctl — Functions and their handlers in TypeScript or Python, Apps, Sites, Workflows, and the resources they use (KVStore, Bucket, SQLDatabase, Lake, Secret, ConfigMap, EventSource, Sensor, Route, EgressPolicy, Identity, RolesAssignment, Policy, BackupSchedule, Restore). Use when the user writes a funcd handler or manifest, runs or debugs funcdctl dev, funcdctl apply, get or logs, reads a funcd status reason, or mentions funcd or funcdctl.
 license: Apache-2.0
 metadata:
-  docs-release: "v0.60.0"
+  docs-release: "v0.60.1"
   docs: "https://funcd.dev/llms.txt"
 ---
 
@@ -195,6 +195,8 @@ The docs describe funcd's latest release; `metadata.docs-release` names the rele
 - Disaster recovery
   - [Disaster recovery](https://funcd.dev/docs/develop/disaster-recovery.md): Back up the stores of a namespace to an S3 bucket on a schedule, and restore a Backup into other stores or into the stores that it came from.
   - [Backup, BackupSchedule and Restore spec](https://funcd.dev/docs/develop/disaster-recovery/spec.md): Every field of Backup, BackupSchedule and Restore: its type, its limits and its description.
+  - [Back up the platform](https://funcd.dev/docs/develop/disaster-recovery/platform-backup.md): Turn on the backups of a funcd server, encrypt them for keys that stay off the server, and keep the keys that a restore needs.
+  - [Restore the platform](https://funcd.dev/docs/develop/disaster-recovery/platform-restore.md): Bring a funcd server back from its backups after a loss, return to the previous version after an upgrade, and leave safe mode.
 - Tools
   - funcdctl
     - [funcdctl](https://funcd.dev/docs/develop/tools/funcdctl.md): The funcd CLI, which applies resources, reads their state and logs, and runs Functions on the local machine.
@@ -235,6 +237,8 @@ The Usage pages, as they were at `docs-release`. Read one only when the URL abov
 - [Networking](references/security-and-networking-networking.md)
 - [Namespaces and resource groups](references/tenancy-and-limits-namespaces.md)
 - [Disaster recovery](references/disaster-recovery.md)
+- [Back up the platform](references/disaster-recovery-platform-backup.md)
+- [Restore the platform](references/disaster-recovery-platform-restore.md)
 - [funcdctl](references/tools-funcdctl.md)
 - [Plugins](references/tools-funcdctl-plugins.md)
 - [Common definitions](references/common-definitions.md)
