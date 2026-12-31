@@ -30,7 +30,8 @@ TypeScript example s3-roundtrip writes, reads and lists objects with the AWS SDK
 
 While the S3 gateway runs, each worker of a Function that binds a prefix gets the gateway's address and a key pair of
 its own in the standard AWS variables. `funcdctl dev` always runs the gateway; a platform runs it only with
-[`s3gateway.enabled: true`](https://funcd.dev/docs/develop/running-funcd/spec.md#funcdconfigyaml).
+[`s3gateway.enabled: true`](https://funcd.dev/docs/develop/running-funcd/spec.md#funcdconfigyaml). With egress control on, the operator also lists
+the gateway's address, as [Networking](https://funcd.dev/docs/develop/security-and-networking/networking.md#access) says.
 
 ### TypeScript
 
